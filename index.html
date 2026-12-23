@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Jejak Kenangan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header Atas -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.4 2.8 5.5 6.8 5.1c2.1-.2 3.8.9 5.2 2.6 1.4-1.7 3.1-2.8 5.2-2.6 4 .4 5.6 4.3 3.8 7.4C18.5 16.65 12 21 12 21z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 id="brandTitle" class="brand-title">Jejak Kenangan</h1>
+          <p id="brandSubtitle" class="brand-subtitle">seribu diksi indah untukmu. strangers.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="connPill" class="status-pill">
+          <span class="dot"></span>
+          <span id="connText">Menghubungkan</span>
+        </span>
+        <button id="themeToggle" class="icon-btn" type="button" title="Ubah tema" aria-label="Ubah tema">◐</button>
+        <button id="openLoginBtn" class="ghost-btn" type="button">Masuk pembuat</button>
+        <button id="logoutBtn" class="ghost-btn hidden" type="button">Keluar</button>
+      </div>
+    </div>
+
+    <!-- Menu Navigasi Tab -->
+    <nav class="nav-bar" aria-label="Menu utama">
+      <div class="nav-inner">
+        <button class="nav-tab active" data-tab="beranda" type="button">Beranda</button>
+        <button class="nav-tab" data-tab="galeri" type="button">Galeri Kenangan</button>
+        <button class="nav-tab" data-tab="timeline" type="button">Timeline</button>
+        <button class="nav-tab" data-tab="pesan" type="button">Pesan & Komentar</button>
+        <button class="nav-tab" data-tab="tentang" type="button">Tentang</button>
+        <button id="tabSettingsBtn" class="nav-tab hidden" data-tab="pengaturan" type="button">Pengaturan</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: BERANDA -->
+    <section id="tab-beranda" class="tab-panel active">
+      <div class="overview-grid">
+        <div class="card panel-card">
+          <h2 id="homeTitle" class="panel-heading">MAU KUABADIKAN LEWAT APA?</h2>
+          <p id="homeLetter" class="letter-text">kebetulan sekali, aku pandai dalam menulis, amatir dalam ngoding, gemar mendengarkan lagu, jadi mau ku abadikan lewat apa?
+tentang pertemuan, perpisahan, dan hal hal kecil yang tertinggal atau mungkin akan terhapus oleh waktu...</p>
+          <div class="panel-actions">
+            <button class="primary-btn" type="button" data-go-tab="galeri">Buka Galeri</button>
+            <button class="secondary-btn" type="button" data-go-tab="pesan">Tulis Pesan</button>
+          </div>
+        </div>
+
+        <div class="card panel-card">
+          <div class="card-kicker">KENANGAN TERBARU</div>
+          <div id="latestSpotlight" class="spotlight-empty">
+            Belum ada foto yang diunggah.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GALERI KENANGAN -->
+    <section id="tab-galeri" class="tab-panel">
+      <div class="card panel-card">
+        <div class="section-head">
+          <div>
+            <div class="card-kicker">GALERI KENANGAN</div>
+            <p class="section-desc">setiap aku merindukanmu, aku selalu mengingat caramu membuangku.</p>
+          </div>
+          <input id="gallerySearch" class="search-input" type="search" placeholder="Cari kata-kata / tanggal..." />
+        </div>
+
+        <div id="galleryGrid" class="gallery-grid">
+          <div class="empty-box">Memuat galeri kenangan...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TIMELINE -->
+    <section id="tab-timeline" class="tab-panel">
+      <div class="card panel-card">
+        <div class="card-kicker">LINIMASA CERITA</div>
+        <p class="section-desc">Perjalanan foto dan ringkasan kata-kata yang tersusun berurutan.</p>
+        <div id="timelineList" class="timeline-list">
+          <div class="empty-box">Memuat timeline...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PESAN & KOMENTAR -->
+    <section id="tab-pesan" class="tab-panel">
+      <div class="card panel-card">
+        <div class="card-kicker">TINGGALKAN PESAN</div>
+        <form id="guestbookForm" class="guest-form">
+          <div class="form-row-2">
+            <label class="field">
+              <span>NAMA</span>
+              <input id="guestName" type="text" maxlength="40" required placeholder="Tulis namamu atau inisial" />
+            </label>
+            <label class="field">
+              <span>PESAN SINGKAT</span>
+              <input id="guestText" type="text" maxlength="500" required placeholder="Tulis sesuatu yang ingin disampaikan..." />
+            </label>
+          </div>
+          <button id="guestSubmitBtn" class="primary-btn" type="submit">Kirim pesan</button>
+          <span id="guestStatus" class="status-inline"></span>
+        </form>
+      </div>
+
+      <div class="card panel-card mt-16">
+        <div class="card-kicker">SEMUA PESAN & KOMENTAR</div>
+        <div id="allMessagesList" class="messages-list">
+          <div class="empty-box">Belum ada pesan yang masuk.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: TENTANG -->
+    <section id="tab-tentang" class="tab-panel">
+      <div class="card panel-card">
+        <div class="card-kicker">TENTANG HALAMAN INI</div>
+        <h2 id="aboutTitle" class="panel-heading">dari aku, untukmu, tolong hidup lebih baik lagi dan korbankan sedikit ego.</h2>
+        <p id="aboutText" class="letter-text">kebetulan sekali, aku pandai dalam menulis, amatir dalam ngoding, gemar mendengarkan lagu, jadi mau ku abadikan lewat apa?
+tentang pertemuan, perpisahan, dan hal hal kecil yang tertinggal atau mungkin akan terhapus oleh waktu...</p>
+
+        <div class="info-table">
+          <div class="info-row">
+            <span>Periode</span>
+            <strong id="aboutPeriod">2021-2026</strong>
+          </div>
+          <div class="info-row">
+            <span>Dibuat oleh</span>
+            <strong id="aboutAuthor">zn</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: PENGATURAN (KHUSUS PEMBUAT) -->
+    <section id="tab-pengaturan" class="tab-panel">
+      <div class="settings-grid">
+        <!-- Upload Foto Baru -->
+        <div class="card panel-card">
+          <div class="card-kicker">TAMBAH KENANGAN</div>
+          <p class="section-desc">Foto otomatis dikecilkan di browser agar cepat dimuat dan tetap gratis di Firebase.</p>
+
+          <form id="uploadForm">
+            <label class="field">
+              <span>PILIH FOTO</span>
+              <input id="photoInput" type="file" accept="image/*" required />
+            </label>
+
+            <div id="photoPreviewWrap" class="preview-wrap hidden">
+              <img id="photoPreview" alt="Pratinjau foto" />
+              <small id="photoSizeInfo" class="hint"></small>
+            </div>
+
+            <label class="field">
+              <span>LABEL WAKTU (OPSIONAL)</span>
+              <input id="dateLabelInput" type="text" maxlength="50" placeholder="Contoh: Oktober 2024" />
+            </label>
+
+            <label class="field">
+              <span>RINGKASAN KATA-KATA</span>
+              <textarea id="captionInput" rows="4" maxlength="1000" required placeholder="Tulis pesan singkat untuk foto ini..."></textarea>
+            </label>
+
+            <button id="uploadBtn" class="primary-btn" type="submit">Unggah foto</button>
+            <p id="uploadStatus" class="status-text" role="status"></p>
+          </form>
+        </div>
+
+        <!-- Edit Teks & Profil -->
+        <div class="card panel-card">
+          <div class="card-kicker">INFO HALAMAN & SURAT SINGKAT</div>
+          <form id="profileForm">
+            <label class="field">
+              <span>NAMA WEBSITE (HEADER)</span>
+              <input id="editTitleInput" type="text" maxlength="60" required />
+            </label>
+            <label class="field">
+              <span>SUBJUDUL HEADER</span>
+              <input id="editSubtitleInput" type="text" maxlength="100" required />
+            </label>
+            <label class="field">
+              <span>JUDUL UTAMA (BERANDA)</span>
+              <input id="editHomeTitleInput" type="text" maxlength="120" />
+            </label>
+            <label class="field">
+              <span>ISI TULISAN (BERANDA)</span>
+              <textarea id="editLetterInput" rows="4" maxlength="1200"></textarea>
+            </label>
+            <div class="form-row-2">
+              <label class="field">
+                <span>PERIODE</span>
+                <input id="editPeriodInput" type="text" maxlength="60" placeholder="2021-2026" />
+              </label>
+              <label class="field">
+                <span>DIBUAT OLEH</span>
+                <input id="editAuthorInput" type="text" maxlength="50" placeholder="zn" />
+              </label>
+            </div>
+            <button id="saveProfileBtn" class="primary-btn" type="submit">Simpan pengaturan</button>
+            <p id="profileStatus" class="status-text" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Halaman privat • Tidak diindeks mesin pencari
+  </footer>
+
+  <!-- Modal Detail Foto & Komentar -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Detail foto">
+    <div class="modal-backdrop" data-close-modal="detailModal"></div>
+    <div class="modal-detail card">
+      <button class="modal-close-floating" type="button" data-close-modal="detailModal" aria-label="Tutup">&times;</button>
+      <div class="detail-media">
+        <img id="detailImg" alt="Foto kenangan" />
+      </div>
+      <div class="detail-side">
+        <div class="detail-meta">
+          <span id="detailDate" class="date-tag"></span>
+          <button id="detailDeletePostBtn" class="danger-link hidden" type="button">Hapus foto</button>
+        </div>
+        <p id="detailCaption" class="detail-caption"></p>
+
+        <div class="detail-comments-head">KOMENTAR (<span id="detailCmtCount">0</span>)</div>
+        <div id="detailCommentList" class="detail-comment-list"></div>
+
+        <form id="detailCommentForm" class="detail-comment-form">
+          <input id="detailCmtName" type="text" maxlength="40" required placeholder="Nama kamu" />
+          <input id="detailCmtText" type="text" maxlength="500" required placeholder="Tulis komentar..." />
+          <button class="primary-btn" type="submit">Kirim</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Login Pembuat -->
+  <div id="loginModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginHeading">
+    <div class="modal-backdrop" data-close-modal="loginModal"></div>
+    <div class="modal-box card">
+      <div class="modal-head">
+        <h2 id="loginHeading">Masuk sebagai pembuat</h2>
+        <button class="icon-btn" type="button" data-close-modal="loginModal" aria-label="Tutup">&times;</button>
+      </div>
+      <p class="hint">Hanya pembuat yang perlu login untuk mengunggah atau menghapus foto dan pesan.</p>
+
+      <form id="loginForm">
+        <label class="field">
+          <span>EMAIL</span>
+          <input id="loginEmail" type="email" autocomplete="username" required />
+        </label>
+        <label class="field">
+          <span>KATA SANDI</span>
+          <input id="loginPassword" type="password" autocomplete="current-password" required />
+        </label>
+        <button id="loginSubmitBtn" class="primary-btn full-btn" type="submit">Masuk</button>
+        <p id="loginError" class="error-text" role="alert"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (compat v10 via CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
