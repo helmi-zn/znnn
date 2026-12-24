@@ -1,15 +1,17 @@
 (function () {
   const cfg = window.FIREBASE_CONFIG || {};
 
-  // Default teks sesuai revisi
+  // Default teks sesuai revisi terbaru pengguna
   const DEFAULTS = {
-    title: "4u",
+    title: "Jejak Kenangan",
     subtitle: "seribu diksi indah untukmu. strangers.",
-    homeTitle: "MAU KU ABADIKAN LEWAT APA?",
+    homeTitle: "MAU KUABADIKAN LEWAT APA?",
     letter:
       "kebetulan sekali, aku pandai dalam menulis, amatir dalam ngoding, gemar mendengarkan lagu, jadi mau ku abadikan lewat apa?\ntentang pertemuan, perpisahan, dan hal hal kecil yang tertinggal atau mungkin akan terhapus oleh waktu...",
     aboutTitle:
       "dari aku, untukmu, tolong hidup lebih baik lagi dan korbankan sedikit ego.",
+    aboutText:
+      'akan banyak orang yang datang. tapi tidak ada yang seperti aku. barangkali suatu hari nanti kamu akan mengerti apa itu "ego"',
     period: "2021-2026",
     author: "zn"
   };
@@ -33,6 +35,20 @@
   const gallerySearch = document.getElementById("gallerySearch");
   const galleryGrid = document.getElementById("galleryGrid");
   const timelineList = document.getElementById("timelineList");
+
+  // Visitor gallery (public add-only)
+  const visitorPhotoForm = document.getElementById("visitorPhotoForm");
+  const vPhotoName = document.getElementById("vPhotoName");
+  const vPhotoCaption = document.getElementById("vPhotoCaption");
+  const vPhotoInput = document.getElementById("vPhotoInput");
+  const vPhotoPreviewWrap = document.getElementById("vPhotoPreviewWrap");
+  const vPhotoPreview = document.getElementById("vPhotoPreview");
+  const vPhotoSizeInfo = document.getElementById("vPhotoSizeInfo");
+  const vPhotoSubmitBtn = document.getElementById("vPhotoSubmitBtn");
+  const vPhotoStatus = document.getElementById("vPhotoStatus");
+  const visitorGalleryGrid = document.getElementById("visitorGalleryGrid");
+
+  // Guestbook
   const guestbookForm = document.getElementById("guestbookForm");
   const guestName = document.getElementById("guestName");
   const guestText = document.getElementById("guestText");
@@ -40,6 +56,7 @@
   const guestStatus = document.getElementById("guestStatus");
   const allMessagesList = document.getElementById("allMessagesList");
 
+  // About
   const aboutTitle = document.getElementById("aboutTitle");
   const aboutText = document.getElementById("aboutText");
   const aboutPeriod = document.getElementById("aboutPeriod");
@@ -84,14 +101,24 @@
   const detailCmtName = document.getElementById("detailCmtName");
   const detailCmtText = document.getElementById("detailCmtText");
 
+  const visitorPhotoModal = document.getElementById("visitorPhotoModal");
+  const vModalImg = document.getElementById("vModalImg");
+  const vModalName = document.getElementById("vModalName");
+  const vModalTime = document.getElementById("vModalTime");
+  const vModalCaption = document.getElementById("vModalCaption");
+  const vModalDeleteBtn = document.getElementById("vModalDeleteBtn");
+
   // State
   let auth = null;
   let db = null;
   let isAdmin = false;
   let compressedDataUrl = "";
+  let visitorCompressedDataUrl = "";
   let postsMap = {};
+  let visitorPhotosMap = {};
   let commentsMap = {};
   let activeDetailPostId = null;
+  let activeVisitorPhotoId = null;
 
   const GUESTBOOK_KEY = "_guestbook";
 
@@ -166,6 +193,7 @@
   function closeModal(el) {
     el.classList.add("hidden");
     if (el === detailModal) activeDetailPostId = null;
+    if (el === visitorPhotoModal) activeVisitorPhotoId = null;
   }
   document.querySelectorAll("[data-close-modal]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -206,6 +234,12 @@
 
   function getSortedPosts() {
     return Object.entries(postsMap || {}).sort(
+      (a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0)
+    );
+  }
+
+  function getSortedVisitorPhotos() {
+    return Object.entries(visitorPhotosMap || {}).sort(
       (a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0)
     );
   }
@@ -254,6 +288,7 @@
     throw new Error("Foto terlalu besar bahkan setelah dikompres. Pilih foto lain.");
   }
 
+  // Preview foto admin
   photoInput.addEventListener("change", async () => {
     uploadStatus.textContent = "";
     compressedDataUrl = "";
@@ -276,7 +311,30 @@
     }
   });
 
-  // Render Detail Modal
+  // Preview foto pengunjung
+  vPhotoInput.addEventListener("change", async () => {
+    vPhotoStatus.textContent = "";
+    visitorCompressedDataUrl = "";
+    const file = vPhotoInput.files[0];
+    if (!file) {
+      vPhotoPreviewWrap.classList.add("hidden");
+      return;
+    }
+    try {
+      vPhotoStatus.textContent = "Mengompres foto...";
+      visitorCompressedDataUrl = await compressImage(file);
+      vPhotoPreview.src = visitorCompressedDataUrl;
+      const kb = Math.round((visitorCompressedDataUrl.length * 0.75) / 1024);
+      vPhotoSizeInfo.textContent = `Siap dikirim (~${kb} KB setelah kompresi otomatis)`;
+      vPhotoPreviewWrap.classList.remove("hidden");
+      vPhotoStatus.textContent = "";
+    } catch (err) {
+      vPhotoPreviewWrap.classList.add("hidden");
+      vPhotoStatus.textContent = err.message;
+    }
+  });
+
+  // Modal Detail Foto Pembuat
   function openPostDetail(postId) {
     const post = postsMap[postId];
     if (!post) return;
@@ -288,6 +346,30 @@
     renderDetailComments();
     openModal(detailModal);
   }
+
+  // Modal Preview Foto Pengunjung
+  function openVisitorPhotoDetail(photoId) {
+    const item = visitorPhotosMap[photoId];
+    if (!item) return;
+    activeVisitorPhotoId = photoId;
+    vModalImg.src = item.image;
+    vModalName.textContent = item.name || "Pengunjung";
+    vModalTime.textContent = ` • ${formatTime(item.createdAt)}`;
+    vModalCaption.textContent = item.caption || "";
+    vModalDeleteBtn.classList.toggle("hidden", !isAdmin);
+    openModal(visitorPhotoModal);
+  }
+
+  vModalDeleteBtn.addEventListener("click", async () => {
+    if (!isAdmin || !db || !activeVisitorPhotoId) return;
+    if (!confirm("Hapus foto pengunjung ini?")) return;
+    try {
+      await db.ref(`visitorPhotos/${activeVisitorPhotoId}`).remove();
+      closeModal(visitorPhotoModal);
+    } catch (err) {
+      alert("Gagal menghapus foto: " + err.message);
+    }
+  });
 
   function renderDetailComments() {
     if (!activeDetailPostId) return;
@@ -376,6 +458,7 @@
   // Render All Views
   function renderAll() {
     const posts = getSortedPosts();
+    const vPhotos = getSortedVisitorPhotos();
 
     // Spotlight terbaru di Beranda
     if (posts.length === 0) {
@@ -396,7 +479,7 @@
       latestSpotlight.onclick = () => openPostDetail(latestId);
     }
 
-    // Galeri Grid (dengan pencarian)
+    // Galeri Grid Pembuat
     const q = (gallerySearch.value || "").trim().toLowerCase();
     const filtered = q
       ? posts.filter(
@@ -436,6 +519,35 @@
         );
       });
       applyReveal(galleryGrid);
+    }
+
+    // Galeri Pengunjung
+    if (vPhotos.length === 0) {
+      visitorGalleryGrid.innerHTML = `<div class="empty-box">Belum ada foto dari pengunjung.</div>`;
+    } else {
+      visitorGalleryGrid.innerHTML = vPhotos
+        .map(
+          ([photoId, item]) => `
+          <article class="photo-tile reveal" data-open-vphoto="${escapeHtml(photoId)}">
+            <img src="${escapeHtml(item.image)}" alt="${escapeHtml((item.caption || "Foto pengunjung").slice(0, 50))}" loading="lazy" />
+            <div class="photo-tile-body">
+              <div class="photo-tile-caption"><strong>${escapeHtml(item.name || "Pengunjung")}</strong>${
+                item.caption ? ` ${escapeHtml(item.caption)}` : ""
+              }</div>
+              <div class="photo-tile-meta">
+                <span>${formatTime(item.createdAt)}</span>
+              </div>
+            </div>
+          </article>`
+        )
+        .join("");
+
+      visitorGalleryGrid.querySelectorAll("[data-open-vphoto]").forEach((el) => {
+        el.addEventListener("click", () =>
+          openVisitorPhotoDetail(el.getAttribute("data-open-vphoto"))
+        );
+      });
+      applyReveal(visitorGalleryGrid);
     }
 
     // Timeline
@@ -526,6 +638,10 @@
         closeModal(detailModal);
       }
     }
+
+    if (activeVisitorPhotoId && !visitorPhotosMap[activeVisitorPhotoId]) {
+      closeModal(visitorPhotoModal);
+    }
   }
 
   gallerySearch.addEventListener("input", renderAll);
@@ -558,7 +674,7 @@
     homeTitle.textContent = hTitle;
     homeLetter.textContent = letter;
     aboutTitle.textContent = aTitle;
-    aboutText.textContent = "akan banyak orang yang datang. tapi tidak ada yang seperti aku. barangkali suatu hari nanti kamu akan mengerti apa itu ego";
+    aboutText.textContent = DEFAULTS.aboutText;
     aboutPeriod.textContent = period;
     aboutAuthor.textContent = author;
 
@@ -570,9 +686,14 @@
     editAuthorInput.value = author;
   });
 
-  // Listen Posts & Comments
+  // Listen Posts, Visitor Photos & Comments
   db.ref("posts").on("value", (snap) => {
     postsMap = snap.val() || {};
+    renderAll();
+  });
+
+  db.ref("visitorPhotos").on("value", (snap) => {
+    visitorPhotosMap = snap.val() || {};
     renderAll();
   });
 
@@ -637,6 +758,39 @@
   });
 
   logoutBtn.addEventListener("click", () => auth.signOut());
+
+  // Visitor Photo Submit (add-only, strictly no edit/delete for public)
+  visitorPhotoForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    vPhotoStatus.textContent = "";
+    if (!visitorCompressedDataUrl) {
+      vPhotoStatus.textContent = "Pilih foto terlebih dahulu.";
+      return;
+    }
+
+    vPhotoSubmitBtn.disabled = true;
+    vPhotoStatus.textContent = "Mengirim foto...";
+    try {
+      const payload = {
+        image: visitorCompressedDataUrl,
+        createdAt: Date.now()
+      };
+      const name = vPhotoName.value.trim();
+      const caption = vPhotoCaption.value.trim();
+      if (name) payload.name = name;
+      if (caption) payload.caption = caption;
+
+      await db.ref("visitorPhotos").push(payload);
+      visitorPhotoForm.reset();
+      visitorCompressedDataUrl = "";
+      vPhotoPreviewWrap.classList.add("hidden");
+      vPhotoStatus.textContent = "Foto berhasil dikirim!";
+    } catch (err) {
+      vPhotoStatus.textContent = "Gagal mengirim: " + err.message;
+    } finally {
+      vPhotoSubmitBtn.disabled = false;
+    }
+  });
 
   // Guestbook Submit
   guestbookForm.addEventListener("submit", async (e) => {
