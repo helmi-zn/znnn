@@ -45,6 +45,7 @@
       <div class="nav-inner">
         <button class="nav-tab active" data-tab="beranda" type="button">Beranda</button>
         <button class="nav-tab" data-tab="galeri" type="button">Galeri Kenangan</button>
+        <button class="nav-tab" data-tab="pengunjung" type="button">Galeri Pengunjung</button>
         <button class="nav-tab" data-tab="timeline" type="button">Timeline</button>
         <button class="nav-tab" data-tab="pesan" type="button">Pesan & Komentar</button>
         <button class="nav-tab" data-tab="tentang" type="button">Tentang</button>
@@ -63,6 +64,7 @@
 tentang pertemuan, perpisahan, dan hal hal kecil yang tertinggal atau mungkin akan terhapus oleh waktu...</p>
           <div class="panel-actions">
             <button class="primary-btn" type="button" data-go-tab="galeri">Buka Galeri</button>
+            <button class="secondary-btn" type="button" data-go-tab="pengunjung">Kirim Foto</button>
             <button class="secondary-btn" type="button" data-go-tab="pesan">Tulis Pesan</button>
           </div>
         </div>
@@ -76,7 +78,7 @@ tentang pertemuan, perpisahan, dan hal hal kecil yang tertinggal atau mungkin ak
       </div>
     </section>
 
-    <!-- TAB 2: GALERI KENANGAN -->
+    <!-- TAB 2: GALERI KENANGAN (KHUSUS PEMBUAT) -->
     <section id="tab-galeri" class="tab-panel">
       <div class="card panel-card">
         <div class="section-head">
@@ -93,7 +95,48 @@ tentang pertemuan, perpisahan, dan hal hal kecil yang tertinggal atau mungkin ak
       </div>
     </section>
 
-    <!-- TAB 3: TIMELINE -->
+    <!-- TAB 3: GALERI PENGUNJUNG (SIAPA SAJA BISA TAMBAH FOTO, TIDAK BISA EDIT/HAPUS) -->
+    <section id="tab-pengunjung" class="tab-panel">
+      <div class="card panel-card">
+        <div class="card-kicker">KIRIM FOTOMU</div>
+        <p class="section-desc">Kamu bisa menambahkan foto di sini. Foto dikecilkan otomatis. Setelah dikirim, foto tidak bisa diubah atau dihapus oleh pengunjung.</p>
+
+        <form id="visitorPhotoForm" class="guest-form">
+          <div class="form-row-2">
+            <label class="field">
+              <span>NAMA (OPSIONAL)</span>
+              <input id="vPhotoName" type="text" maxlength="40" placeholder="Tulis namamu atau inisial" />
+            </label>
+            <label class="field">
+              <span>KETERANGAN (OPSIONAL)</span>
+              <input id="vPhotoCaption" type="text" maxlength="300" placeholder="Tulis keterangan singkat..." />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>PILIH FOTO</span>
+            <input id="vPhotoInput" type="file" accept="image/*" required />
+          </label>
+
+          <div id="vPhotoPreviewWrap" class="preview-wrap hidden">
+            <img id="vPhotoPreview" alt="Pratinjau foto pengunjung" />
+            <small id="vPhotoSizeInfo" class="hint"></small>
+          </div>
+
+          <button id="vPhotoSubmitBtn" class="primary-btn" type="submit">Kirim foto</button>
+          <span id="vPhotoStatus" class="status-inline"></span>
+        </form>
+      </div>
+
+      <div class="card panel-card mt-16">
+        <div class="card-kicker">FOTO DARI PENGUNJUNG</div>
+        <div id="visitorGalleryGrid" class="gallery-grid">
+          <div class="empty-box">Belum ada foto dari pengunjung.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TIMELINE -->
     <section id="tab-timeline" class="tab-panel">
       <div class="card panel-card">
         <div class="card-kicker">LINIMASA CERITA</div>
@@ -104,7 +147,7 @@ tentang pertemuan, perpisahan, dan hal hal kecil yang tertinggal atau mungkin ak
       </div>
     </section>
 
-    <!-- TAB 4: PESAN & KOMENTAR -->
+    <!-- TAB 5: PESAN & KOMENTAR -->
     <section id="tab-pesan" class="tab-panel">
       <div class="card panel-card">
         <div class="card-kicker">TINGGALKAN PESAN</div>
@@ -132,13 +175,12 @@ tentang pertemuan, perpisahan, dan hal hal kecil yang tertinggal atau mungkin ak
       </div>
     </section>
 
-    <!-- TAB 5: TENTANG -->
+    <!-- TAB 6: TENTANG -->
     <section id="tab-tentang" class="tab-panel">
       <div class="card panel-card">
         <div class="card-kicker">TENTANG HALAMAN INI</div>
         <h2 id="aboutTitle" class="panel-heading">dari aku, untukmu, tolong hidup lebih baik lagi dan korbankan sedikit ego.</h2>
-        <p id="aboutText" class="letter-text">kebetulan sekali, aku pandai dalam menulis, amatir dalam ngoding, gemar mendengarkan lagu, jadi mau ku abadikan lewat apa?
-tentang pertemuan, perpisahan, dan hal hal kecil yang tertinggal atau mungkin akan terhapus oleh waktu...</p>
+        <p id="aboutText" class="letter-text">akan banyak orang yang datang. tapi tidak ada yang seperti aku. barangkali suatu hari nanti kamu akan mengerti apa itu "ego"</p>
 
         <div class="info-table">
           <div class="info-row">
@@ -153,7 +195,7 @@ tentang pertemuan, perpisahan, dan hal hal kecil yang tertinggal atau mungkin ak
       </div>
     </section>
 
-    <!-- TAB 6: PENGATURAN (KHUSUS PEMBUAT) -->
+    <!-- TAB 7: PENGATURAN (KHUSUS PEMBUAT) -->
     <section id="tab-pengaturan" class="tab-panel">
       <div class="settings-grid">
         <!-- Upload Foto Baru -->
@@ -256,6 +298,23 @@ tentang pertemuan, perpisahan, dan hal hal kecil yang tertinggal atau mungkin ak
     </div>
   </div>
 
+  <!-- Modal Preview Foto Pengunjung -->
+  <div id="visitorPhotoModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Lihat foto pengunjung">
+    <div class="modal-backdrop" data-close-modal="visitorPhotoModal"></div>
+    <div class="lightbox-card card">
+      <button class="modal-close-floating" type="button" data-close-modal="visitorPhotoModal" aria-label="Tutup">&times;</button>
+      <img id="vModalImg" alt="Foto dari pengunjung" />
+      <div class="lightbox-meta">
+        <div>
+          <strong id="vModalName"></strong>
+          <span id="vModalTime" class="hint"></span>
+          <p id="vModalCaption" class="lightbox-caption"></p>
+        </div>
+        <button id="vModalDeleteBtn" class="danger-link hidden" type="button">Hapus foto</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Login Pembuat -->
   <div id="loginModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginHeading">
     <div class="modal-backdrop" data-close-modal="loginModal"></div>
@@ -264,7 +323,7 @@ tentang pertemuan, perpisahan, dan hal hal kecil yang tertinggal atau mungkin ak
         <h2 id="loginHeading">Masuk sebagai pembuat</h2>
         <button class="icon-btn" type="button" data-close-modal="loginModal" aria-label="Tutup">&times;</button>
       </div>
-      <p class="hint">Hanya pembuat yang perlu login untuk mengunggah atau menghapus foto dan pesan.</p>
+      <p class="hint">Hanya pembuat yang perlu login untuk mengelola atau menghapus konten.</p>
 
       <form id="loginForm">
         <label class="field">
